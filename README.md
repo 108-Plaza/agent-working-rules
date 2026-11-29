@@ -588,6 +588,13 @@ migrations/schema changes/deletions · anything on the do-not-touch list · goin
 
 ## 10. Writing principles that apply to everything
 
+### 🧹 One way per job — delete the unused way
+
+Two ways doing one job make the source unreadable and leave no standard. Keep one way; delete the other.
+- A new way lands ⇒ the old way, its fallback, tests, data files and docs are deleted **in the same PR**.
+- No skeletons, dead-code allowances, stubs or config kept "for a later ticket" — that ticket adds what it needs when it runs.
+- Reviewer: a PR that adds a second way, or keeps the old one, is **FAIL**.
+
 ### 🌱 Fix the root cause, not the symptom site
 
 **Symptom site** = where the symptom is *seen* · **root cause** = where the wrong thing is *created*.
