@@ -744,6 +744,7 @@ The principle: **anything holding one ticket's data = use once and discard · an
 |---|---|
 | A database/cache container started to test one ticket | run it so it deletes itself on stop (`docker run --rm`) + label it with its owner and ticket · never set it to restart by itself |
 | A database server for tests | use the project's standing one · let the tests create and drop their own sub-databases |
+| An SDK, toolchain, runtime, global package or app | 🔴 **never install one, or a second copy of one, on any machine without the owner's permission** · first survey every copy already on that machine (`which -a`, versions, CI tool caches) and reuse it; nothing fits ⇒ ask · a second copy splits builds across two caches and nobody knows which one a build used · project dependencies fetched inside a worktree are not installs |
 | The build-output folder of each worktree | delete it together with the worktree at merge or when the ticket is abandoned · 🔴 **never let two worktrees of the same project share one build-output folder** — some build tools (cargo, for one) do not put the path into their hash ⇒ the second worktree runs the other one's build output with no warning |
 
 **Before reporting done, these must be empty:** containers carrying your label · the ticket's worktree along with its build output.
