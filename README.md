@@ -594,6 +594,66 @@ Two ways doing one job make the source unreadable and leave no standard. Keep on
 - A new way lands ⇒ the old way, its fallback, tests, data files and docs are deleted **in the same PR**.
 - No skeletons, dead-code allowances, stubs or config kept "for a later ticket" — that ticket adds what it needs when it runs.
 - Reviewer: a PR that adds a second way, or keeps the old one, is **FAIL**.
+- Sweeping junk that already exists (dead files, skeletons, copies that should reuse one helper) ⇒ the procedure below.
+
+
+#### 🧹 Junk sweep: survey, verify, delete, reuse
+
+**Why:** every agent that reads junk spends tokens on it and may copy it. A copy is a future bug fixed in one place and missed in the other —
+one measured service had two state-transition tables for two kinds of trip that already disagreed, and one row-lock query written inline 31 times beside a helper used 5 times.
+
+**1. Measure the default branch at the remote, never a working checkout.** Shared clones sit on other people's branches. Export and scan that, and record the sha:
+```bash
+git -C <repo> fetch -q origin
+mkdir -p <scan>/<repo> && git -C <repo> archive origin/main | tar -x -C <scan>/<repo>
+```
+Scan on a machine whose load you measured first, not on a busy laptop.
+
+**2. Seven categories, each counted with its command.**
+
+| # | Category | How to find it |
+|---|---|---|
+| 1 | Lint suppressions hiding dead code | `git grep -nE 'allow\((dead_code\|unused)'` · `eslint-disable` · `@ts-ignore` · `// ignore:` |
+| 2 | Skeletons and "later" markers | `todo!()` `unimplemented!` `UnimplementedError` `SKELETON` `stub` `TODO` `FIXME`, outside tests |
+| 3 | A second way (legacy, v1, fallback, deprecated) | `legacy\|deprecated\|_v1\|_old\|fallback` — read each hit; many are comments |
+| 4 | Orphan files | Rust: a `.rs` no `mod` or `#[path]` names. Dart/TS: a file no other file imports (search the last path segment AND the full path; check barrels, `export`, dynamic import, framework route files) |
+| 5 | Unused public functions | sample: `git grep -w <name>` count ≤ 1 |
+| 6 | Backup files and artefacts | `*.bak` `*.orig` `*_copy.*` `*.old`, committed build output |
+| 7 | Duplicate implementations | jscpd (below) + vendored copies of another repo (`diff -rq` against that repo's remote) + same-name helpers in two packages |
+
+**3. jscpd supports Rust and Dart — say so explicitly.** Some published duplication-detection setups list only js/ts/python/go/java, which makes the tool look Rust-blind. jscpd itself knows `rust`, `dart`, `tsx` (check with `jscpd --list`).
+```bash
+jscpd <dir> --min-lines 10 --min-tokens 80 \
+  --format rust,dart,typescript,tsx,javascript \
+  --ignore "**/target/**,**/node_modules/**,**/*.g.dart,**/*.freezed.dart,**/generated/**,**/dist/**,**/.next/**,<vendored dir>/**" \
+  --reporters json --output out-<repo> --silent
+jq -r '.duplicates[] | [.lines, .firstFile.name, .firstFile.start, .secondFile.name, .secondFile.start] | @tsv' out-<repo>/jscpd-report.json
+```
+🔴 **Split test copies from production copies before reporting a number.** A path test (`test|fixture`) is not enough for Rust: inline `#[cfg(test)] mod tests` live in production files.
+Count a clone as test when its start line is at or after the file's first `#[cfg(test)]`. Measured on one Rust service: splitting inline test modules cut the "production" duplicate count by more than half.
+Most duplication there, and in its mobile client, was test setup — a shared test-support module to design, not a delete.
+
+**4. Verify every candidate before calling it junk.**
+- **Orphan:** search the full path, the file name and the symbols it exports; check generated registries, `#[path]`, `part of`, barrels, route conventions. Compile or analyze after deleting.
+- **Skeleton:** read the body. A `SKELETON` header goes stale once the bodies are filled (one measured file still said SKELETON with a single `todo!` left in 255 lines). Count `todo!`/`UnimplementedError` per file.
+- **Ticket link:** a skeleton naming a ticket — read that ticket's state. Closed as not planned or folded elsewhere ⇒ the skeleton is junk; the ticket that runs later adds what it needs.
+- **Test-only code:** production code used only by its own test is dead; delete both.
+- Name each finding with `file:line`, the command and the sha. "Not found" holds only as far as you searched.
+
+**5. Act: delete or reuse.**
+
+| Finding | Action | Who |
+|---|---|---|
+| Pure dead code (orphan, unused, test-only, dead skeleton, backup) | **one deletion PR per repo**, compile/analyze/tests of the touched package green | the lead agent when the owner ordered the sweep; otherwise a mechanical ticket |
+| Second way of one job | delete the unused way in the PR that lands the kept way; if both are live, a design + a ticket | lead agent designs; implementer builds |
+| Duplicate implementations | design the one home (helper, seam, package), then a migration wave: one ticket per file, or one checklist ticket where the repo is at the open-issue cap | lead agent designs; implementers build |
+| Vendored copy of another repo | switch imports to the package, then delete the copy in the same PR; diff the files that differ first — they are local edits that must move upstream | ticket |
+| Anything on the do-not-touch list, migrations, identifiers that must never be renamed | stop and ask the owner | owner |
+
+Never delete in a primary clone; use a worktree from the remote default branch. A deletion PR still needs an independent review and green CI.
+
+**6. Report** per repo: a table of the seven categories (count, measured or sampled, `file:line` examples), the jscpd numbers split test/production, the top file pairs,
+then three lists — **deleted (PR)**, **reuse tickets**, **needs the owner** — and the proposed follow-up work.
 
 ### 🌱 Fix the root cause, not the symptom site
 
