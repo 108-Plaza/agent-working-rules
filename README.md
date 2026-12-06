@@ -656,11 +656,13 @@ Owner's order *"set one central standard for how services talk and connect"* (tr
   - Every refusal carries a machine-readable reason, e.g. `data.reason`.
   - Programs branch on the code and the reason only, never on human-readable text.
 - **One channel per hop.** A relay passes the answer through unchanged. It never reads, re-parses or rebuilds it.
-- **The writer owns the shape.** A reader builds from the writer's code, cited by `file:line`, never from a ticket comment that describes it.
-- **Contract fixtures.**
-  - The writer publishes example bodies.
-  - The reader's tests load a copy of them.
+- **The service that serves a route owns both its request body and its answers.** Callbacks included: the caller adapts to the server. A reader builds from the writer's code, cited by `file:line`, never from a ticket comment that describes it.
+  **Why:** a caller renamed a field in its own copy of a callback body while the server still required the old name. The standard had named an owner only for answers, so nothing compared the two copies.
+- **One contract per wire.**
+  - The writer publishes it: an OpenAPI 3.1 document generated from its handlers, with every request and answer case as an example. Until the generator exists, it is example files, deleted when the document lands.
+  - Readers keep only a copy. Their tests load it, and a reader that sends a body tests that body against it.
   - CI fails when the copy drifts from the writer's original.
+  - No second set: no reader-owned examples for another service's route, and no example files beside a generated document. Owner: *"don't keep several sets — that turns one standard into many"* (translated).
 - **Client-facing APIs move too, one lane at a time,** server and apps in the same release:
   1. add the new field;
   2. move readers to the new field;
