@@ -737,6 +737,14 @@ When a customer calls, you must be able to say which build they are on.
 - Confirm a release by **the build's identity**, not by HTTP 200 (a 200 can come from the old one)
 - **Never change the version number in a feature PR** — move it only in the release commit
 
+### A tool version that was raised is never lowered
+
+Once an SDK, toolchain or runtime on a shared machine has been upgraded, or a repo's pinned toolchain number has moved forward, nobody moves it back:
+no checkout of an older release inside the SDK, no downgrade command, no older pin.
+Code that fails on the new version is fixed in the code; a real need for an older version goes to the owner.
+Why: on a machine with one shared SDK, one agent rolling it back to suit its own task silently breaks every other agent's build there —
+it happened: a downgrade to an older Flutter left every Flutter build on the build machine failing (an undefined framework symbol, formatter drift) until it was restored.
+
 ### Always clean up what you created, before reporting done — never leave junk behind
 
 Whoever finishes a piece of work cleans up. This applies to every role.
