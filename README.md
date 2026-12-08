@@ -437,8 +437,8 @@ Every step a session takes (each tool call, each wake-up) re-reads the whole con
 
 ```
  1 read the project context                8 commit only this task's files
- 2 check state (branch · leftovers · CI)   9 push + open a draft PR: what/why + how to prove it
- 3 update the context file                10 only then let CI confirm
+ 2 check state (branch · leftovers · CI)   9 push + open a draft PR: what/why + the tests run
+ 3 update the context file                10 only then let CI check format/lint/build
  4 branch from the latest main            11 merge when the conditions are met
  5 change only what is in scope           12 close the context, record the outcome
  6 prove it green locally before push     13 delete the merged branch
@@ -453,6 +453,13 @@ pushing guess-fixes through CI is a loop that never ends and takes resources fro
 🔴 **Never put a skip-CI instruction in a commit message** (in the body counts too) — the system suppresses the whole workflow
 **before creating any jobs** ⇒ the required gates never report ⇒ the PR is blocked permanently with no red gate to look at.
 · Saving CI time is the workflow's job, not the commit message's.
+
+🔴 **Tests run once, on the machine — pull-request CI does not run them again.** Owner: *"it already ran on the machine; there is no need to run it again"* · *"it makes the work slow and eats CPU for nothing more"* · *"for every repository"* (translated).
+- Pull-request CI runs format, lint and build only (tests compiled, not run), with no database or other service containers.
+- The author runs the tests the repository's affected-set plan picks, with the command the plan prints, before marking the PR ready. The PR body carries the command, the machine, the head commit and the exit code; a new push means a new run.
+- The reviewer checks that block names the current head and the planned set. Missing, stale or hand-picked ⇒ FAIL.
+- The full suite still runs nightly and on the PR that lands a feature branch on main, so a break hides for a day at most.
+- **Why:** the same tests ran twice; pull-request CI took about twenty minutes a run and every pull request queued for it. The accepted cost: a wrong local run is no longer caught by CI, so the evidence block and the reviewer's check stand in for it.
 
 🔴 **A change that touches only docs runs no build, test or lint** — on pull requests and on pushes to the main branch alike.
 Every CI run on a doc-only change is a runner taken from code waiting on the same machines.
