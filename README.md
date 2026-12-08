@@ -454,11 +454,11 @@ pushing guess-fixes through CI is a loop that never ends and takes resources fro
 **before creating any jobs** ⇒ the required gates never report ⇒ the PR is blocked permanently with no red gate to look at.
 · Saving CI time is the workflow's job, not the commit message's.
 
-🔴 **Tests run once, on the machine — pull-request CI does not run them again.** Owner: *"it already ran on the machine; there is no need to run it again"* · *"it makes the work slow and eats CPU for nothing more"* · *"for every repository"* (translated).
-- Pull-request CI runs only the format check (seconds, no build). Lint, tests and schema checks run on the author's machine: the CI runners are the same machines, so running them there again is the same run twice (owner: *"the runners run on the dev machines — it is running the same thing again"*, translated). No build and no service containers on pull requests.
+🔴 **Tests run once, on the machine — CI runs no tests at all.** Owner: *"it already ran on the machine; there is no need to run it again"* · *"it makes the work slow and eats CPU for nothing more"* · *"so tests should be cut from CI entirely"* · *"every repository"* (translated).
+- CI, on every event (pull request, push, schedule, feature branch to main), runs only the format check (seconds, no build). Lint, tests and schema checks run on the author's machine: the CI runners are the same machines, so running them there again is the same run twice (owner: *"the runners run on the dev machines — it is running the same thing again"*, translated). No test step, no service containers, no nightly test schedule; a deploy workflow builds its image but runs no tests in it.
 - The author runs the tests the repository's affected-set plan picks, with the command the plan prints, before marking the PR ready. The PR body carries the command, the machine, the head commit and the exit code; a new push means a new run.
 - The reviewer checks that block names the current head and the planned set. Missing, stale or hand-picked ⇒ FAIL.
-- The full suite still runs nightly and on the PR that lands a feature branch on main, so a break hides for a day at most.
+- The full suite runs on a build machine before the pull request that lands a feature branch on main, and that pull request carries the evidence block.
 - **Why:** the same tests ran twice; pull-request CI took about twenty minutes a run and every pull request queued for it. The accepted cost: a wrong local run is no longer caught by CI, so the evidence block and the reviewer's check stand in for it.
 
 🔴 **A change that touches only docs runs no build, test or lint** — on pull requests and on pushes to the main branch alike.
