@@ -665,6 +665,12 @@ Owner's order *"set one central standard for how services talk and connect"* (tr
   - A relay keeps copies for both sides and tests that answers pass through unchanged.
   - CI fails when the copy drifts from the writer's original.
   - No second set: no reader-owned examples for another service's route, and no example files beside a generated document. Owner: *"don't keep several sets — that turns one standard into many"* (translated).
+- **Both sides build at the same time, each on the contract.** Owner: *"everyone works to the contract in the API"* · *"hold to the contract first"* · *"work without waiting for the other side"* · *"a contract is enough"* (translated).
+  - Once the writer's route, body, answers and field names are fixed in its design document or generated OpenAPI file (at a named commit), the reader's ticket is released at once. The reader copies the contract and builds and tests on examples made from it.
+  - Never hold a reader's ticket until the writer's change merges, deploys or "works for real". The real API is needed only for the end-to-end test after both sides merge; a mismatch found there is a contract bug, fixed in the contract first.
+  - Real reasons to wait are a contract that is not fixed yet (fix the contract, not the code) and two tickets touching the same files.
+  - Before posting a contract, check field names against the writer's serializer settings, not memory.
+  - **Why:** the design document exists so two sides can be written without seeing each other. Holding the reader until the writer merges threw that away and ran two lanes one after the other for a day.
 - **Client-facing APIs move too, one lane at a time,** server and apps in the same release:
   1. add the new field;
   2. move readers to the new field;
