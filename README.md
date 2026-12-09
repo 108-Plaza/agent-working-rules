@@ -617,6 +617,15 @@ migrations/schema changes/deletions · anything on the do-not-touch list · goin
 ---
 
 
+### 💸 The lead agent's quota is the scarce one
+
+Worker agents rarely run out of quota; the lead agent that plans, dispatches and reviews burns it fastest. Every helper the lead starts, fork or fresh, bills the lead's account. Pick the hands in this order:
+1. A **worker** takes it through a ticket: ordinary work to the cheaper implementers; hard tickets, skeletons and hotfixes to a strong-model worker.
+2. A **fork** of the lead, only when no worker can take it now.
+3. A fresh helper on a **cheaper model**, only for read-only surveys.
+
+The lead writes designs, contracts and tickets, decides verdicts, and merges. It does not write function bodies. Keep its session short: lane state lives on the umbrella ticket, and after its context is compacted or swollen it hands over there and starts fresh.
+
 ### 🍴 Delegate by fork, not by re-reading
 
 When a helper agent continues work that the lead agent's session has already read or worked out (a hotfix for a cause it diagnosed, a skeleton or tickets from its own design), **fork** the session instead of starting a fresh agent with a brief. A fork copies the conversation and shares its cached prefix, so the helper does not pay to read the same files again.
