@@ -414,6 +414,34 @@ which asking again does not help; it only fills the log with requests that achie
   - **Watchers outlive the session that started them**, because they run on the machine. One missing from the handoff means two controllers sending to the same implementer.
   - **Why:** one day after an account ran out of quota, two controllers released the same six tickets within minutes. Then four takeover messages came from out-of-quota sessions in 90 minutes, each contradicting the owner's latest answer in the controller's session.
 
+### 🌊 Contract first, then function tickets in waves by call graph
+
+The controller designs and writes the contract; workers fill one function each. A worker given a whole feature designs it
+itself and writes outside the frame. The controller, who designed the whole thing, sees every duplicate and every seam.
+
+**The controller writes the skeleton, never a worker:**
+- the class diagram and the design doc first;
+- every new type, and every signature with a `todo!("<ticket>")` body;
+- the module/registry lines, the non-logic rewiring and the mechanical deletions;
+- the failing tests that are the spec, each naming its ticket;
+- any helper two tickets would need.
+
+It compiles the skeleton, checks the new tests fail at the `todo!`, checks today's tests still pass, and merges it into the feature branch.
+A review finding in the skeleton is fixed by the controller in a follow-up commit and does not hold the function tickets.
+
+**A function ticket is one body in one file:**
+- Its file scope is that one source file. The test files are not the worker's.
+- It starts with: "edit only the body of `<fn>` in `<file>`. Any other function, type, file, module line, dependency or signature change: stop and comment on the ticket."
+- It carries a `Reuse:` list of the exact existing functions to call, so nobody writes a second copy.
+- It is done when its own tests are green. The worker runs them straight away and puts the commands and exit codes in the PR.
+
+**Waves by call graph.** A function whose callees are not written yet cannot be tested by its worker, so it waits. Nothing else waits.
+1. For each function ticket, list the other *unwritten* skeleton functions its body calls.
+2. **Wave 1** is every ticket whose list is empty: the functions others call, such as rules, queries and mappers. Release all of them at once, with no cap.
+3. A ticket with callees is blocked by their tickets. Dispatch it **the moment its last callee merges**. Don't wait for the end of a wave or for its siblings.
+4. Nothing else blocks it: not a sibling, not a review backlog, not another ticket's CI. Merge each function as it passes. The controller runs the whole feature-branch suite after each merge round, and every red becomes a ticket in the next wave.
+5. A cycle is a design defect. Break it in the skeleton by splitting a function or moving the shared step into a helper.
+
 ### 💸 A controller session stays short and checks in batches
 
 Every step a session takes (each tool call, each wake-up) re-reads the whole conversation so far. So what a step costs grows with how long the session already is, not with how hard the step is.
