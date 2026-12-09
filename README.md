@@ -63,7 +63,7 @@ The backlog grows when opening a ticket costs nothing, so the cap is on creation
 
 ## 3. A ticket must be workable without the conversation
 
-The implementer reads only the ticket. It cannot see the conversation and cannot see anywhere else. A ticket needs all **10 parts**.
+The implementer reads only the ticket. It cannot see the conversation and cannot see anywhere else. A ticket needs all **11 parts**.
 
 | # | Part | What it must contain |
 |---|---|---|
@@ -77,6 +77,13 @@ The implementer reads only the ticket. It cannot see the conversation and cannot
 | 8 | **Input / Output** | types accepted · returned · possible errors and what each returns |
 | 9 | **Edge cases** | as a list, with the correct behaviour for each |
 | 10 | **Step-by-step** | 5–8 steps, one testable commit each, ending with a command whose result you can see |
+| 11 | **One way** | 🔴 the one job in one line · how many ways do it today (`file:line` each, with the counting command) · ways after = **1** · which ways are deleted · why the kept way is kept · the test that goes red if a deleted way comes back |
+
+**Rules for part 11, One way** (mandatory whenever the ticket touches a route, a builder, a state change or an outbound call):
+- 🔴 **Ways after > 1 ⇒ the ticket is not ready.** One helper called from two routes is **still two ways**. There are still two channels, so the fix deletes a route; it does not share a builder behind both.
+- When two ways disagree, first ask **why both exist**. The answer is almost always "delete one". Making them equal is a symptom fix.
+- Deleting a way a client calls ⇒ the client ticket is written at the same time, on the new contract, and the release order is written down.
+- Why: a ticket for "the account answer from the login and from the info route disagree" was first written as "one builder used by both routes". That kept two channels, and the human owner rejected it three times in a row.
 
 **Rules for parts 7–10:**
 - Proposed names **must cite real code** — a wrongly guessed signature is worse than none, because the implementer follows it without asking
@@ -511,6 +518,7 @@ If no answer:  <which path I take meanwhile, or where the work stops and who is 
 | actually wired up, or just the pieces written? | test at the seam, not only at the pieces |
 | is the PR's base up to date with main? | green on an old base, merged, then main goes red |
 | was it fixed at the **root cause**? | a symptom-site fix with no root-cause ticket does not pass |
+| 🔴 **one way:** count it yourself on the PR head — routes answering the job, places building its answer, places writing its state change, places calling its outbound endpoint | above 1 after the PR, a helper shared between two routes instead of deleting one, no `One way` part in the ticket, or no test that goes red when a deleted way returns ⇒ does not pass |
 | **reuse:** does the PR call an existing object, flow or function from a new place, or copy or trim an existing flow (§ 🔍)? | no `Reuse:` table, a row that differs, or a flag/`if` added to make it fit ⇒ does not pass · check start state, end state and side effects against the code yourself |
 
 🔴 A PR claiming it *"swept every place"* usually fixes the places programmers read and forgets the places the people on the ground read
