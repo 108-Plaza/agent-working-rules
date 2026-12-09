@@ -617,6 +617,14 @@ migrations/schema changes/deletions · anything on the do-not-touch list · goin
 ---
 
 
+### 🍴 Delegate by fork, not by re-reading
+
+When a helper agent continues work that the lead agent's session has already read or worked out (a hotfix for a cause it diagnosed, a skeleton or tickets from its own design), **fork** the session instead of starting a fresh agent with a brief. A fork copies the conversation and shares its cached prefix, so the helper does not pay to read the same files again.
+- A fresh agent with a brief is only for self-contained work, or a wide survey run on a cheaper model.
+- **Never use a fork for review.** It carries the author's reasoning, so its verdict is not independent.
+
+Why: a fresh helper re-reads the code its parent already read, which spends tokens to learn what is already known.
+
 ### 🌿 Feature branch first, main once — for every piece of work
 
 - **Branch first.** Work of more than one ticket gets its feature branch before the first ticket goes out. Every ticket of it, migrations included, targets the feature branch, never main.
