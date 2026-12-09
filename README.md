@@ -435,7 +435,7 @@ A review finding in the skeleton is fixed by the controller in a follow-up commi
 - It carries a `Reuse:` list of the exact existing functions to call, so nobody writes a second copy.
 - It is done when its own tests are green. The worker runs them straight away and puts the commands and exit codes in the PR.
 
-**The feature branch is set up first, and every ticket of the feature merges into it.** Migrations included, each ticket's base and PR target is the feature branch, never main. Main is not merged into the feature branch while the feature is being built. Conflicts with main are resolved once, in the feature → main PR. Merging main mid-feature changes every open function PR's base, voids its review and adds conflicts nobody asked for.
+**The feature branch is set up first, and every ticket of the feature merges into it.** Migrations included, each ticket's base and PR target is the feature branch, never main. Main is not merged into the feature branch while the feature is being built. Main gets the feature once, after every function is merged, the full suite on the feature branch is green and the feature works end to end. Conflicts with main are resolved in that one PR. Merging main mid-feature changes every open function PR's base, voids its review and adds conflicts nobody asked for.
 
 **Waves by call graph.** A function whose callees are not written yet cannot be tested by its worker, so it waits. Nothing else waits.
 1. For each function ticket, list the other *unwritten* skeleton functions its body calls.
