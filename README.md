@@ -457,6 +457,10 @@ Every step a session takes (each tool call, each wake-up) re-reads the whole con
 🔴 **Step 6 is the one people skip most** — CI is not a test runner, it is the final confirmation gate ·
 pushing guess-fixes through CI is a loop that never ends and takes resources from everyone else.
 
+🔴 **"The affected tests" = the changed packages plus every package that depends on them.** A change to a shared library runs the tests of every
+library and service that uses it, and database tests run with a database (a test that skips is not a test that ran). When CI runs no tests,
+this is the only place a break in a *user* of the shared code is caught; leave it out and main stays red with nobody seeing it.
+
 **Steps 1–10 and 12–14 run continuously without per-step approval.** Report milestones only.
 
 🔴 **Never put a skip-CI instruction in a commit message** (in the body counts too) — the system suppresses the whole workflow
@@ -519,6 +523,7 @@ If no answer:  <which path I take meanwhile, or where the work stops and who is 
 | does it touch files outside the **file scope**? | silently regresses another stream's work |
 | actually wired up, or just the pieces written? | test at the seam, not only at the pieces |
 | is the PR's base up to date with main? | green on an old base, merged, then main goes red |
+| does the PR's test evidence cover the changed packages **and every package that depends on them**, with database tests run against a database? | a shared-code change turns its users' tests red on main and nobody sees it ⇒ does not pass |
 | was it fixed at the **root cause**? | a symptom-site fix with no root-cause ticket does not pass |
 | 🔴 **one way:** count it yourself on the PR head — routes answering the job, places building its answer, places writing its state change, places calling its outbound endpoint | above 1 after the PR, a helper shared between two routes instead of deleting one, no `One way` part in the ticket, or no test that goes red when a deleted way returns ⇒ does not pass |
 | **reuse:** does the PR call an existing object, flow or function from a new place, or copy or trim an existing flow (§ 🔍)? | no `Reuse:` table, a row that differs, or a flag/`if` added to make it fit ⇒ does not pass · check start state, end state and side effects against the code yourself |
