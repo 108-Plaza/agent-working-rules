@@ -446,8 +446,8 @@ Every step a session takes (each tool call, each wake-up) re-reads the whole con
 
 ```
  1 read the project context                8 commit only this task's files
- 2 check state (branch · leftovers · CI)   9 push + open a draft PR: what/why + how to prove it
- 3 update the context file                10 only then let CI confirm
+ 2 check state (branch · leftovers · CI)   9 push + open a draft PR: what/why + the tests run
+ 3 update the context file                10 only then let CI check format
  4 branch from the latest main            11 merge when the conditions are met
  5 change only what is in scope           12 close the context, record the outcome
  6 prove it green locally before push     13 delete the merged branch
@@ -466,6 +466,13 @@ this is the only place a break in a *user* of the shared code is caught; leave i
 🔴 **Never put a skip-CI instruction in a commit message** (in the body counts too) — the system suppresses the whole workflow
 **before creating any jobs** ⇒ the required gates never report ⇒ the PR is blocked permanently with no red gate to look at.
 · Saving CI time is the workflow's job, not the commit message's.
+
+🔴 **Tests run once, on the machine — CI runs no tests at all.** Owner: *"it already ran on the machine; there is no need to run it again"* · *"it makes the work slow and eats CPU for nothing more"* · *"so tests should be cut from CI entirely"* · *"every repository"* (translated).
+- CI, on every event (pull request, push, schedule, feature branch to main), runs only the format check (seconds, no build). Lint, tests and schema checks run on the author's machine: the CI runners are the same machines, so running them there again is the same run twice (owner: *"the runners run on the dev machines — it is running the same thing again"*, translated). No test step, no service containers, no nightly test schedule; a deploy workflow builds its image but runs no tests in it.
+- The author runs the tests the repository's affected-set plan picks, with the command the plan prints, before marking the PR ready. The PR body carries the command, the machine, the head commit and the exit code; a new push means a new run.
+- The reviewer checks that block names the current head and the planned set. Missing, stale or hand-picked ⇒ FAIL.
+- The full suite runs on a build machine before the pull request that lands a feature branch on main, and that pull request carries the evidence block.
+- **Why:** the same tests ran twice; pull-request CI took about twenty minutes a run and every pull request queued for it. The accepted cost: a wrong local run is no longer caught by CI, so the evidence block and the reviewer's check stand in for it.
 
 🔴 **A change that touches only docs runs no build, test or lint** — on pull requests and on pushes to the main branch alike.
 Every CI run on a doc-only change is a runner taken from code waiting on the same machines.
@@ -680,6 +687,12 @@ Owner's order *"set one central standard for how services talk and connect"* (tr
   - A relay keeps copies for both sides and tests that answers pass through unchanged.
   - CI fails when the copy drifts from the writer's original.
   - No second set: no reader-owned examples for another service's route, and no example files beside a generated document. Owner: *"don't keep several sets — that turns one standard into many"* (translated).
+- **Both sides build at the same time, each on the contract.** Owner: *"everyone works to the contract in the API"* · *"hold to the contract first"* · *"work without waiting for the other side"* · *"a contract is enough"* (translated).
+  - Once the writer's route, body, answers and field names are fixed in its design document or generated OpenAPI file (at a named commit), the reader's ticket is released at once. The reader copies the contract and builds and tests on examples made from it.
+  - Never hold a reader's ticket until the writer's change merges, deploys or "works for real". The real API is needed only for the end-to-end test after both sides merge; a mismatch found there is a contract bug, fixed in the contract first.
+  - Real reasons to wait are a contract that is not fixed yet (fix the contract, not the code) and two tickets touching the same files.
+  - Before posting a contract, check field names against the writer's serializer settings, not memory.
+  - **Why:** the design document exists so two sides can be written without seeing each other. Holding the reader until the writer merges threw that away and ran two lanes one after the other for a day.
 - **Client-facing APIs move too, one lane at a time,** server and apps in the same release:
   1. add the new field;
   2. move readers to the new field;
