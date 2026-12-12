@@ -817,6 +817,9 @@ When you are near full, or before a large piece of work, record into a context f
 Starting a new round: read that file first → check you are on the right branch → **continue from the next step immediately, without re-asking**
 → clear out the parts that are finished.
 
+- **A shared handoff file holds one section per session, and a session continues only its own.** Head each section with the session's name and id, and replace your own section at each checkpoint, never another session's. Use a prompt hook that, on a session's first prompt, shows it only the section whose heading names that session or the session it was cleared from. With no section of its own, the session asks the owner what to continue; it never picks up another section, even one that looks unowned.
+  - **Why:** after a clear, four sessions were told "continue" at the same minute. Each took the last section in the shared file, which was another lane controller's. They reviewed and merged that lane's pull requests in parallel, and one signed a verdict with the cleared session's id.
+
 ---
 
 ## Source
