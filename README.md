@@ -422,6 +422,36 @@ which asking again does not help; it only fills the log with requests that achie
   - **Watchers outlive the session that started them**, because they run on the machine. One missing from the handoff means two controllers sending to the same implementer.
   - **Why:** one day after an account ran out of quota, two controllers released the same six tickets within minutes. Then four takeover messages came from out-of-quota sessions in 90 minutes, each contradicting the owner's latest answer in the controller's session.
 
+### 🌊 Contract first, then function tickets in waves by call graph
+
+The controller designs and writes the contract; workers fill one function each. A worker given a whole feature designs it
+itself and writes outside the frame. The controller, who designed the whole thing, sees every duplicate and every seam.
+
+**The controller writes the skeleton, never a worker:**
+- the class diagram and the design doc first;
+- every new type, and every signature with a `todo!("<ticket>")` body;
+- the module/registry lines, the non-logic rewiring and the mechanical deletions;
+- the failing tests that are the spec, each naming its ticket;
+- any helper two tickets would need.
+
+It compiles the skeleton, checks the new tests fail at the `todo!`, checks today's tests still pass, and merges it into the feature branch.
+A review finding in the skeleton is fixed by the controller in a follow-up commit and does not hold the function tickets.
+
+**A function ticket is one body in one file:**
+- Its file scope is that one source file. The test files are not the worker's.
+- It starts with: "edit only the body of `<fn>` in `<file>`. Any other function, type, file, module line, dependency or signature change: stop and comment on the ticket."
+- It carries a `Reuse:` list of the exact existing functions to call, so nobody writes a second copy.
+- It is done when its own tests are green. The worker runs them straight away and puts the commands and exit codes in the PR.
+
+**Every ticket of the feature merges into the feature branch** (see section 9, *Feature branch first, main once*).
+
+**Waves by call graph.** A function whose callees are not written yet cannot be tested by its worker, so it waits. Nothing else waits.
+1. For each function ticket, list the other *unwritten* skeleton functions its body calls.
+2. **Wave 1** is every ticket whose list is empty: the functions others call, such as rules, queries and mappers. Release all of them at once, with no cap.
+3. A ticket with callees is blocked by their tickets. Dispatch it **the moment its last callee merges**. Don't wait for the end of a wave or for its siblings.
+4. Nothing else blocks it: not a sibling, not a review backlog, not another ticket's CI. Merge each function as it passes. The controller runs the whole feature-branch suite after each merge round, and every red becomes a ticket in the next wave.
+5. A cycle is a design defect. Break it in the skeleton by splitting a function or moving the shared step into a helper.
+
 ### 💸 A controller session stays short and checks in batches
 
 Every step a session takes (each tool call, each wake-up) re-reads the whole conversation so far. So what a step costs grows with how long the session already is, not with how hard the step is.
@@ -600,6 +630,32 @@ migrations/schema changes/deletions · anything on the do-not-touch list · goin
 ⚠️ **A "review passed" label is not a merge button** — after applying it you still have to merge, or the PR just sits there.
 
 ---
+
+
+### 💸 The lead agent's quota is the scarce one
+
+Worker agents rarely run out of quota; the lead agent that plans, dispatches and reviews burns it fastest. Every helper the lead starts, fork or fresh, bills the lead's account. Pick the hands in this order:
+1. A **worker** takes it through a ticket: ordinary work to the cheaper implementers; hard tickets, skeletons and hotfixes to a strong-model worker.
+2. A **fork** of the lead, only when no worker can take it now.
+3. A fresh helper on a **cheaper model**, only for read-only surveys.
+
+The lead writes designs, contracts and tickets, decides verdicts, and merges. It does not write function bodies. Keep its session short: lane state lives on the umbrella ticket, and after its context is compacted or swollen it hands over there and starts fresh.
+
+### 🍴 Delegate by fork, not by re-reading
+
+When a helper agent continues work that the lead agent's session has already read or worked out (a hotfix for a cause it diagnosed, a skeleton or tickets from its own design), **fork** the session instead of starting a fresh agent with a brief. A fork copies the conversation and shares its cached prefix, so the helper does not pay to read the same files again.
+- A fresh agent with a brief is only for self-contained work, or a wide survey run on a cheaper model.
+- **Never use a fork for review.** It carries the author's reasoning, so its verdict is not independent.
+
+Why: a fresh helper re-reads the code its parent already read, which spends tokens to learn what is already known.
+
+### 🌿 Feature branch first, main once — for every piece of work
+
+- **Branch first.** Work of more than one ticket gets its feature branch before the first ticket goes out. Every ticket of it, migrations included, targets the feature branch, never main.
+- **Don't merge main into a feature branch while it is being built.** It moves every open PR's base and voids its review. Conflicts with main are resolved once, in the feature → main PR.
+- **Merge into main once, only when proven:** every ticket merged, the full suite on the feature branch green, and the end-to-end behaviour checked.
+- **Stop on main-only code.** A ticket that needs code only main has stops and names the exact `file:line`, and the controller decides.
+- **Single-ticket fixes go straight to main:** branch from main, open the PR to main.
 
 ## 10. Writing principles that apply to everything
 
