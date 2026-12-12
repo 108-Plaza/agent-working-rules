@@ -266,6 +266,20 @@ Workers build exactly that, writing each function the smallest complete way (reu
 When the design does not fit the code, a worker comments on the ticket and stops. Review checks the work against the design.
 Without a design, every worker writes by its own principles and the code fills with copies. AI agents are capable and do their best work with a clear structure and a known pattern.
 
+**Hard work: the owner reviews the flow before it is built.** Agents drift from a rule agreed in chat, and ticket text hides that drift; a drawn flow shows it at a glance.
+- **Which work:** a high-risk ticket; a change to a flow that moves money or state; a branch on a decision (resend or not, success or error); a rule the owner stated in chat rather than in a design doc.
+- **Exempt:** easy work, such as a hotfix or a single-file mechanical change. **The exemption is off when the agent is muddled:**
+  - the owner corrected the same rule twice;
+  - the agent reversed itself, or opened and then closed a ticket on a rule;
+  - it contradicted something agreed earlier;
+  - it has just had its context compacted.
+- **How:**
+  1. Draw the **whole** flow, one box per step and one arrow per outcome, marking what runs today and what is being built.
+  2. The owner corrects it, and every new rule means a redraw. Answer a concrete example from the owner with that example, and make it a test row.
+  3. Dispatch only after the owner approves.
+  4. Record the approved flow and the owner's words on every ticket it touches and in the design doc.
+- **Review:** the reviewer walks the PR through the approved flow box by box. A box with no code, or code with no box, fails.
+
 **Re-read classic advice for AI workers.** Much design advice exists to save human hours. Keep the part about the code; drop the part about the labour:
 - "refactor later" ⇒ **migrate now**, as a parallel wave of per-file tickets released when the helper lands;
 - "rule of three" ⇒ **extract at the second copy** (still no abstraction for a single case);
