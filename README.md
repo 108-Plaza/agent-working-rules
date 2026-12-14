@@ -63,6 +63,10 @@ The backlog grows when opening a ticket costs nothing, so the cap is on creation
 
 ---
 
+
+## Never add what the owner did not ask for
+A design, ticket or PR holds only what the owner's requirement asks for. No extra check, gate, read-back, retry, safety step or "while I'm here" feature on your own idea. Think one is needed ⇒ propose it with its reason and wait for a yes; no answer ⇒ leave it out. Reviewer: an unrequested check or step is FAIL. Why: read-backs of values the bot typed itself were added by agent-written tickets, never ordered, and stopped good transfers.
+
 ## 3. A ticket must be workable without the conversation
 
 The implementer reads only the ticket. It cannot see the conversation and cannot see anywhere else. A ticket needs all **11 parts**.
