@@ -42,6 +42,8 @@ Chat is seen by one person and then disappears · the ticket is the only place t
 
 Exceptions: something you just broke yourself on a branch that is not merged · a typo in code you are currently typing.
 
+🔴 **Survey the work before proposing it** — before proposing any step, ticket or design, find what already does it: search the **code** that would do the job (the reader or flow itself, not only the docs), the design docs of every repository the topic crosses, and open and closed tickets and pull requests. The proposal names what was found (file and line, ticket number). Found ⇒ use, extend or finish it: never a second way, never a ticket that overlaps open work. A doc line saying "X is missing" is checked against the code and its date. Why: a proposal once added a new "open the row's detail" step to a statement reader that already opened every row, on files an open ticket was rewriting; building it again only brings new bugs to fix.
+
 🔴 **A closed ticket means review starts, not that the work is over** — including tickets you neither opened nor worked on.
 
 ### At most 20 open issues per repository — every repository
