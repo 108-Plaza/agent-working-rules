@@ -18,7 +18,7 @@ what a work ticket must contain, and what you must stop and ask a human about.
 | **Controller** | explores · designs · **writes the tickets** · dispatches ordinary tickets to the implementer and hard tickets to a hard-ticket author · monitors | merge work it wrote itself · review PRs (reviews belong to the reviewer) |
 | **Implementer** | takes an **ordinary** ticket and follows it through to an open PR | review its own work · work outside the ticket · author hard tickets |
 | **Hard-ticket author** | authors tickets marked hard | merge or review work it wrote itself |
-| **Reviewer** | checks **every** PR against the ticket's criteria one by one · runs the proving commands itself | approve work it wrote itself |
+| **Reviewer** | checks every PR **whose change affects logic other parts use** against the ticket's criteria one by one · runs the proving commands itself | approve work it wrote itself |
 
 **The principles that keep this from breaking:** one ticket = one implementer · the reviewer must not be the author ·
 the ticket writer does not review · hard tickets are not given to the ordinary implementer ·
@@ -529,7 +529,8 @@ If no answer:  <which path I take meanwhile, or where the work stops and who is 
 
 ## 8. Review
 
-**Every PR is reviewed by the reviewer.** The ticket-writing controller does not review, and the author does not review their own work.
+**A PR whose change affects logic other parts use is reviewed by the reviewer.** The ticket-writing controller does not review, and the author does not review their own work.
+A change with no effect on logic other parts use (docs, comments, data rows, tests, a fix confined to one flow) needs no review: the author runs the affected tests, writes in the PR what other parts it touches (none) and how that was checked, and merges once CI and the base check pass. Unsure ⇒ review. Why: an independent review of a one-flow fix plus docs cost ~100k tokens and found nothing the fix's own tests had missed.
 
 "The implementer closed the ticket" and "CI is green" **are not evidence of quality.**
 
