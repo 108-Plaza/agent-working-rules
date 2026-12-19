@@ -333,11 +333,39 @@ Size is no reason to skip design: the cost is in designing and reviewing, not ty
 **Hand-off and review.** Tickets carry the work type, seam, pattern, helpers and reuse decision. The PR carries a `Reuse:` section: the § 🔍 table, or `Reuse: none — searched <terms> in <paths> @ <commit>`.
 Review in two stages:
 1. Does the PR match the design? Check the work-type row, the diagram, the `Reuse:` section and reproducible counts.
-2. Quality. It fails on any of these: a new copy, a variant branch outside its seam, a trait object over a closed set, a decision outside the rule layer, an unnamed pattern, a forwarding wrapper, or a string error across a seam.
+2. Quality. It fails on any of these: a new copy, a variant branch outside its seam, a trait object over a closed set, a decision outside the rule layer, an unnamed pattern, a forwarding wrapper, or a string error across a seam, or a screen missing a micro-interaction it needs (§ 🖐).
 
 **A living rule.** Rules about the code stay. Rules that exist because of today's AI limits (workers don't design, every seam spelled out, review on every PR) are re-checked whenever the models change: run past failure cases without the rule, and loosen it if the new model gets them right.
 
 Where this came from: one codebase had two services running the same flow with 77 branches on the service kind across 37 files, two diverging transition tables for one entity, and a lock query copied across a module. A one-line fix was about to add another copy.
+
+### 🖐 Front-end screens: the 15 micro-interactions
+
+Applies to every front-end app (web, mobile, desktop). The owner's reason: *the user must never get lost*. Every action answers at once, says what happened, and can be undone or cannot run by accident. A button that gives no response looks broken, invites a second tap that sends twice, and lets staff delete by mistake. These 15 are the standard names to design with and to ask for.
+
+- **One shared widget per interaction in each app** (one way per job). Screens use it, never a hand-made copy. The app's design doc keeps a table: interaction → widget file and line.
+- **A UI ticket names the rows its screen needs**, and the widget for each. If the app has no widget for a row yet, the widget is designed first, then the screens.
+- **Adopting the standard in an app** = survey every screen against the table, then release a wave of per-screen tickets together, not a backlog.
+
+| # | Interaction | Required when |
+|---|---|---|
+| 1 | Press feedback | every tappable control shows its pressed and hover state |
+| 2 | Toggle | an on/off setting is a switch that takes effect at once |
+| 3 | Quantity stepper | a small whole-number count is entered with − / + beside the field |
+| 4 | Focus ring | desktop and web: every control shows keyboard focus |
+| 5 | Inline validation | a form field says what is wrong next to itself, on leaving the field and on submit, before any request |
+| 6 | Password strength meter | every field that sets a new password |
+| 7 | Loading button | every button that waits on a request shows a spinner and stays disabled until the answer (no double send) |
+| 8 | Skeleton loading | a list or card that loads shows placeholder shapes, not a blank or a lone spinner |
+| 9 | Optimistic UI | only small reversible changes (a toggle, mark as read): the screen changes at once and rolls back with a message on failure. Never money, never a delete |
+| 10 | Badge bump | a count badge animates when its number changes |
+| 11 | Copy feedback | every copy action shows "copied" |
+| 12 | Hold to confirm | an action that cannot be undone (delete, stop, reject, close with money): press and hold with visible progress. It replaces the yes/no dialog for that action |
+| 13 | Undo toast | an action that can be undone (remove from a list, archive): it runs at once and a toast offers Undo |
+| 14 | Swipe actions | touch lists only: row actions on swipe, each also reachable without a swipe |
+| 15 | Pull to refresh | touch lists only; desktop and web lists get a refresh button instead |
+
+Motion respects the platform's reduce-motion setting. Review fails a new or changed screen that lacks a row it needs, or builds one by hand instead of using the app's shared widget.
 
 ### 🦀 Rust: let the compiler catch the mistake, not shorter code
 
