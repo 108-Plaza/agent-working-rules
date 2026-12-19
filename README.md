@@ -67,6 +67,13 @@ The backlog grows when opening a ticket costs nothing, so the cap is on creation
 ## Never add what the owner did not ask for
 A design, ticket or PR holds only what the owner's requirement asks for. No extra check, gate, read-back, retry, safety step or "while I'm here" feature on your own idea. Think one is needed ⇒ propose it with its reason and wait for a yes; no answer ⇒ leave it out. Reviewer: an unrequested check or step is FAIL. Why: read-backs of values the bot typed itself were added by agent-written tickets, never ordered, and stopped good transfers.
 
+## Coding discipline (Karpathy guidelines, merged)
+Source: `multica-ai/andrej-karpathy-skills` `CLAUDE.md`. Only what these rules lacked is added; where they clash, these rules win.
+1. **Think before coding:** state your assumptions. When the request reads two ways, show both, never pick silently. If a simpler way exists, say so.
+2. **Simplicity:** no abstraction for single-use code, no configurability nobody asked for, no handling for cases that cannot happen. 200 lines that could be 50 ⇒ rewrite.
+3. **Surgical changes:** every changed line traces to the request. Don't "improve" nearby code, comments or formatting, and match the existing style. The one clash: Karpathy says mention unrelated dead code and leave it. Here: clean up what your change made unused, and delete other junk when ordered.
+4. **Goal first:** turn the task into a check you can run (a failing test, then green), and give each step of a plan its own `verify:` before you start.
+
 ## 3. A ticket must be workable without the conversation
 
 The implementer reads only the ticket. It cannot see the conversation and cannot see anywhere else. A ticket needs all **11 parts**.
