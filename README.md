@@ -400,6 +400,25 @@ no failure seen is over-design.
 Measured across six production Rust services: most `#[async_trait]` traits were used as `dyn`, and almost nothing would get
 shorter by moving to the newer syntax, so the rules above aim at catching mistakes, not at rewriting.
 
+### 📜 Rust, money and state functions: the contract comes first
+
+For a function that moves money, changes a status, queues or retries work, or speaks a protocol. Other functions need none of this.
+
+1. **Contract before the body.** The doc comment says what the caller must guarantee (`REQUIRES:`) and what holds afterwards
+   (`ENSURES:`). Put in the types whatever the types can hold (the table above), and write only the rest.
+2. **Answer two questions in the contract, with a test for each:** what is left if it stops half-way (error, panic, timeout,
+   restart)? What happens if it is sent twice?
+3. **Every `ENSURES` has a test that goes red without it.** A pure function over a small domain is tested over all of it; over a
+   large one, at the limits (0, negative, maximum, one unit either side).
+4. **No `unwrap`, `expect`, `panic!`, `unreachable!` or `todo!` in code that runs.** Return a `Result` with an error that names
+   the case. Allowed: tests; start-up when the configuration is missing; `todo!` in a skeleton on a feature branch, never on main.
+5. **No `unsafe`** without the owner's yes and a `// SAFETY:` line.
+6. **Never loosen a contract, a type or a test to get to green.** Fix the logic. A contract that is itself wrong is changed by its
+   designer, with the reason written down.
+
+New code and the lines a ticket touches only; no sweep of old code. **Why:** the costly failures sit between two systems or at a stop
+half-way, which a proof of one function does not see, so rule 2 matters most.
+
 ---
 
 ## 5. The controller dispatches · implementers do not go and take work
