@@ -107,6 +107,22 @@ The implementer reads only the ticket. It cannot see the conversation and cannot
 - ⚠️ **What this rule costs:** tickets get longer, and guessing the structure wrong leads the implementer wrong with you
   ⇒ the first two rules are what keep that cost from happening. Never skip them.
 
+### Eliminate the other channels — one job, one way
+
+**A job is what changes, never who asks.** An order from chat, from a web page and from a staff form is one job with three callers. Counting a new caller as a new job is how second ways are born, even with the rule written down.
+
+**Before adding** a route, form, command or scheduled job that creates or changes something: name the job, count the ways that do it today, and say which one stays. More than one way after the change ⇒ ask first.
+
+**To clean an existing system:**
+1. **List the effects, not the features:** a record is made · a status changes · a balance moves · an outside system is told to act · someone is notified · an approval is decided · a secret changes.
+2. **List every place that causes each effect**, up to its entry point. Two places with one job are two ways, even when they share no line of code. Duplicate-code tools do not find these.
+3. **Write what differs** (checks, limits, locks, transaction, notice). A difference is either one caller's rule or a bug that lives in one way only.
+4. **Measure use** before calling a way dead: callers in every client repository, the request log with its start date, and rows really made.
+5. **Decide:** no use ⇒ delete. Both used ⇒ merge into the way with the most checks, and give the caller as a value (an enum), not as a second function. Different screens may stay; the writing function and the shared route are one.
+6. **Never delete a working way before the new one has run live.** Until then the old entry point calls the new function, so there is never a second body.
+
+**Keep it so with a machine, not a sentence.** A text file lists each job, the pattern of its write, and the one place allowed. A script compares it with the code in the required merge check and fails on a new place. It takes about a second. See it fail once before trusting it. Where the language can make the write private to one module, do that as well.
+
 ### What "tight and clear" means
 
 | Never write | Write instead |
