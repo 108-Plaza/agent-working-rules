@@ -74,6 +74,7 @@ Steps:     <step → verify: command or result>
 Not doing: <what is left out>
 ```
 - **Start from the API contract.** It lists every way into the service. If a route already does the job, use it or extend it.
+- 🔴 **The API is designed before the work.** A job that adds or changes a route fixes it in the plan first (the route, the job it does, who calls it, the body, the answers and error reasons). Server and client code follow it.
 - The plan lives in the ticket, or else in the pull request body. For work ordered directly in a session, show it to the owner before the first edit. A ticket or design doc that holds these lines is the plan; never write it twice.
 - If the work turns out different, change the plan first. If the owner approved it, tell the owner first.
 - A plan is not an extra approval: stop only where the other rules already say to ask.
