@@ -64,6 +64,22 @@ The backlog grows when opening a ticket costs nothing, so the cap is on creation
 ---
 
 
+## Every piece of work has a plan first
+🔴 **No plan, no edit.** This holds for every agent and every size of work that changes code, data, configuration or a contract. A small fix needs only these lines; big work has its design doc:
+```
+Job:       <what changes, one line>
+Today:     <what does it now: the route in the API contract and file:line, or: none, searched <command> @ <commit>>
+After:     1 way: <file:line>; deleted: <what>
+Steps:     <step → verify: command or result>
+Not doing: <what is left out>
+```
+- **Start from the API contract.** It lists every way into the service. If a route already does the job, use it or extend it.
+- 🔴 **The API is designed before the work.** A job that adds or changes a route fixes it in the plan first (the route, the job it does, who calls it, the body, the answers and error reasons). Server and client code follow it.
+- The plan lives in the ticket, or else in the pull request body. For work ordered directly in a session, show it to the owner before the first edit. A ticket or design doc that holds these lines is the plan; never write it twice.
+- If the work turns out different, change the plan first. If the owner approved it, tell the owner first.
+- A plan is not an extra approval: stop only where the other rules already say to ask.
+- **Why:** when each session fixes what it meets, with no list of what is already there, one job keeps getting a second way.
+
 ## Never add what the owner did not ask for
 A design, ticket or PR holds only what the owner's requirement asks for. No extra check, gate, read-back, retry, safety step or "while I'm here" feature on your own idea. Think one is needed ⇒ propose it with its reason and wait for a yes; no answer ⇒ leave it out. Reviewer: an unrequested check or step is FAIL. Why: read-backs of values the bot typed itself were added by agent-written tickets, never ordered, and stopped good transfers.
 
