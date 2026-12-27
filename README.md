@@ -212,7 +212,7 @@ because other tickets are being written against it.
 | **3. failing tests the author writes first** | locks item 2 in as code | an implementer claiming it "kept the existing behaviour" when it did not |
 
 The diagram makes the code land **in the right place** · the behaviour table and the tests make it **mean the right thing**.
-- The ticket author commits the failing tests on the ticket's branch before dispatching · the implementer makes them pass and may add more, but 🔴 **must not edit, delete or weaken the tests it was given**
+- The ticket author commits the failing tests on the ticket's branch before dispatching · the implementer makes them pass and may add more, but 🔴 **must not edit, delete or weaken the tests it was given for that ticket**
 - The reviewer compares the test files against the commit that was handed over — touched = does not pass
 - Cannot write the tests yet because a dependency has not landed ⇒ write them once it has, **before** dispatching the ticket
 - The cost: badly written tests lead the implementer astray ⇒ up-front tests must pass review together with the ticket
@@ -224,6 +224,19 @@ A real example: the ticket named the file and the function clearly, and the impl
 it changed the condition "the password is correct" into "the password is correct **and** the hash is the new format" ⇒ users whose hash was the old
 format could no longer change their password, while every existing test stayed green and the report said the original behaviour had been preserved.
 Every signature was right, so the diagram could not catch it.
+
+### Tests belong to a behaviour, not to a ticket
+
+If every ticket brings its own new test file and nobody may edit or delete it later, tests only grow. Measured in one app: 487 test files became 1,504 in three months, 445,000 lines of tests for 199,000 lines of app, and one screen had 71 test files.
+
+- **Extend the test file that already covers the screen, function or route.** Create a new one only when none exists, and name it after what it tests.
+- **The tests handed over are fixed only for the ticket that brought them.** Once merged they belong to the repo: a later change of that behaviour changes or deletes them in the same PR.
+- **One test per behaviour.** Another language, width or variant only where the result really differs, and then the tightest case.
+- **No test that repeats its own input:** wording typed again, a constant, the text of a source file. One general check covers a whole catalogue. A source check is allowed only as the one guard that keeps a second way of a job from coming back.
+- **Setup is shared:** fakes, sample rows and the "open this screen" helper live once in the test helpers.
+- **Code deleted ⇒ its tests, fixtures, pictures and translation keys go in the same PR.**
+- **Before an app build or release,** run the tests affected by what changed since the last release, not the whole suite.
+- **Finding what is already redundant:** run each test file alone with coverage. A file that runs no app code, or covers nothing the rest does not, is a candidate. Read it before deleting, and keep tests of money, safety, permission and sign-in.
 
 ### ♻️ Several variants of one job = one shared core + a trait per variant — never a copy per variant
 
