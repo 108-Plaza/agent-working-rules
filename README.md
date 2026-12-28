@@ -10,6 +10,37 @@ what a work ticket must contain, and what you must stop and ask a human about.
 
 ---
 
+## Must never be missing
+
+The goal is quality software. Everything after this section is detail; if only one page is read, it is this one.
+
+**A. Stop and permission: ask the owner first**
+1. **Deploy** only on the owner's order.
+2. **Data:** a migration, schema change, backfill, deletion or any destructive operation needs a yes, asked with the real reason.
+3. **Protected areas** (the ledger, payroll, wire encryption keys, store identities, names of running objects) are never changed or bulk-replaced without the owner.
+4. **Install nothing** on any machine without permission. Project dependencies inside a worktree are not installs.
+5. **Never lower a version that was raised.** Code that fails on the new version is fixed in the code.
+6. **Secrets:** never open, commit or paste one. Found one ⇒ say where.
+7. **Never work on or push to the main branch.** Merging a pull request that meets § 9 is not pushing.
+8. **Ask before merging** on a `FAIL`, an open "must fix before merge", or anything in items 2–3.
+9. **Stop and ask** when a business rule is unclear, the scope grows, the contract does not match, a conflict cannot be resolved, or the work needs an architecture change or a shared resource.
+10. **Never assume production exists.** The owner says when it does; never block work citing customers or money that do not exist.
+
+**B. Quality: each can be checked on the pull request**
+1. **Plan before the first edit.** *Check: the five plan lines are on the ticket, PR or design doc.*
+2. **Survey before proposing.** *Check: the file and line, or ticket, of what was found, or the search command and commit.*
+3. **API contract first.** *Check: the code matches the contract.*
+4. **Add nothing the owner did not order.** *Check: every change traces to the request.*
+5. **One job, one way.** The old way is deleted once the new one has run live; until then its entry point calls the new function, and the ticket stays open. *Check: one body, counted on the head.*
+6. **Fix the root cause.** *Check: the PR names where the wrong value is created, or says `stopgap` and links the root-cause ticket.*
+7. **Affected tests are run and shown before merge.** *Check: commands and exit codes in the PR.*
+8. **A change to logic other parts use gets an independent review.** *Check: a verdict at the current head.*
+9. **A change ends clean.** *Check: the PR lists what was deleted; nothing it made unused is left.*
+10. **"Done" needs fresh evidence.** *Check: the command and its result stand beside the claim.*
+11. **Hard work: the owner approves the drawn flow before it is dispatched.** *Check: the approved flow is on the ticket.*
+
+---
+
 ## 1. Roles — who does what
 
 | Role | Does | Must not |
@@ -22,7 +53,9 @@ what a work ticket must contain, and what you must stop and ask a human about.
 
 **The principles that keep this from breaking:** one ticket = one implementer · the reviewer must not be the author ·
 the ticket writer does not review · hard tickets are not given to the ordinary implementer ·
-one controller per work stream.
+one controller per work stream ·
+the implementer never merges, even when no review is needed: the reviewer role merges it ·
+when a controller only writes tickets, the design role writes the contract and reviews.
 
 ### An implementer may propose — but *on the ticket*, never in chat
 
@@ -135,7 +168,7 @@ The implementer reads only the ticket. It cannot see the conversation and cannot
 3. **Write what differs** (checks, limits, locks, transaction, notice). A difference is either one caller's rule or a bug that lives in one way only.
 4. **Measure use** before calling a way dead: callers in every client repository, the request log with its start date, and rows really made.
 5. **Decide:** no use ⇒ delete. Both used ⇒ merge into the way with the most checks, and give the caller as a value (an enum), not as a second function. Different screens may stay; the writing function and the shared route are one.
-6. **Never delete a working way before the new one has run live.** Until then the old entry point calls the new function, so there is never a second body.
+6. **Never delete a working way before the new one has run live.** Until then the old entry point calls the new function, so there is never a second body. The ticket stays open until the old way is gone; "later" without that open ticket is not allowed. A second body, or an old way kept after the new one has run live, fails review.
 
 **Keep it so with a machine, not a sentence.** A text file lists each job, the pattern of its write, and the one place allowed. A script compares it with the code in the required merge check and fails on a new place. It takes about a second. See it fail once before trusting it. Where the language can make the write private to one module, do that as well.
 
@@ -380,7 +413,7 @@ Review in two stages:
 1. Does the PR match the design? Check the work-type row, the diagram, the `Reuse:` section and reproducible counts.
 2. Quality. It fails on any of these: a new copy, a variant branch outside its seam, a trait object over a closed set, a decision outside the rule layer, an unnamed pattern, a forwarding wrapper, or a string error across a seam, or a screen missing a micro-interaction it needs (§ 🖐).
 
-**A living rule.** Rules about the code stay. Rules that exist because of today's AI limits (workers don't design, every seam spelled out, review on every PR) are re-checked whenever the models change: run past failure cases without the rule, and loosen it if the new model gets them right.
+**A living rule.** Rules about the code stay. Rules that exist because of today's AI limits (workers don't design, every seam spelled out, review of every shared change) are re-checked whenever the models change: run past failure cases without the rule, and loosen it if the new model gets them right.
 
 Where this came from: one codebase had two services running the same flow with 77 branches on the service kind across 37 files, two diverging transition tables for one entity, and a lock query copied across a module. A one-line fix was about to add another copy.
 
@@ -484,28 +517,25 @@ which asking again does not help; it only fills the log with requests that achie
 - 🔴 **Never send an order while an earlier one for that ticket is still live.** Before every dispatch, re-dispatch or rework order, the controller reads the ticket's latest order events in the queue. An order is live while it has not been answered by "not delivered", by the ticket returning to ready or blocked, or by a pull request. While it is live, send nothing: wait for it to end, or ask the holder. When moving work to another implementer, or sending a rework as a plain message, first check the previous implementer's terminal for that ticket, so an order that arrived late is not doubled.
   **Why:** a live order plus a second order puts two implementers on the same files, and a ticket that looks ready does not prove the old order ended (a late paste, a pasted order never submitted, or a reservation with no order all look the same from the ticket's row).
 - The controller is absent / you don't know who controls ⇒ tell the owner, don't go back to looping
-- **Standing order: take the next ticket named for you.** The controller may give one standing order instead of a message per ticket.
-  After each finished ticket, the implementer asks **once** for a ticket assigned to its exact name, and takes it only if there is one. If there is nothing, it stops and waits.
-  It never takes a ticket assigned to its kind only, or to someone else. The controller still decides who gets what; this only removes the "now take it" message.
+- **No standing claims.** A finished implementer reports and waits for the next order. Asking the queue for the next ticket takes it before its dispatch, even while that session is still busy.
 - 🔴 **When the team adopts a coding-style skill, every work order tells the implementer to read and follow it.** An agent that only loads skills at startup won't pick up a newly installed one, and restarting busy sessions throws work away. So the order itself carries one line: read the skill file and follow it for this ticket, and where it conflicts with the ticket or these rules (file scope, provided tests, comment and PR formats, queue steps), the ticket and the rules win. That second half matters: a "be brief, change little" skill must never drop a required line, test or step.
 - 🔴 **Match the role and the model to the ticket before dispatching.** Before every dispatch, the controller decides whether the ticket is ordinary or hard.
-  Ordinary easy work (move or rename, styling, copying an existing pattern, simple tests, docs) goes to an implementer on a cheaper, faster model.
-  Ordinary logic work goes to an implementer on a stronger model.
+  Ordinary work, easy or logic, goes to an implementer.
   **Hard tickets** (guarded work: money, auth, migrations, contracts, design judgement that must not be gotten wrong) are authored by a hard-ticket author, not the ordinary implementer.
-  **Every PR is reviewed by the reviewer**, not by the ticket-writing controller and not by the author.
+  **A PR that needs review (§ 8) is reviewed by the reviewer**, not by the ticket-writing controller and not by the author.
   Check which model a session is on before sending, and switch only an idle one.
   A ticket whose class does not match its content gets its class fixed first. A rework goes to the role and model its class needs.
   **Why:** ordinary work should not sit on the hardest-to-staff role, and reviews must stay independent of the ticket writer and the author.
 - 🔴 **Keep a ready backlog at least as large as your idle implementers.** Every round, the controller counts the idle implementers its stream can use and the ready tickets nobody holds.
-  When there are fewer ready tickets than idle implementers, cutting tickets comes first that round. Pin tickets ahead, so an implementer that finishes takes the next one at once. A pin alone is not a dispatch; see the next rule.
+  When there are fewer ready tickets than idle implementers, cutting tickets comes first that round. Pin tickets ahead, so the next order can go out the moment an implementer finishes. A pin alone is not a dispatch; see the next rule.
   **Why:** more implementers only help if work keeps arriving. One day's measurement found 5 ready tickets against about 19 idle sessions; ticket supply, not workers, was the bottleneck.
 - 🔴 **Whoever marks a ticket ready finds the implementer, and implementers register with the queue.**
   - **"Ready" and a name on the ticket are not a dispatch.** The session that marks a ticket ready owns getting an implementer onto it, in the same round:
     1. pick an idle implementer on the right model from the queue's register, and name it on the ticket in the same edit that marks it ready;
-    2. send that implementer the order to take it, or confirm it holds a standing order **and** is idle right now;
+    2. send that implementer the order while it is idle;
     3. within about 10 minutes, check that the queue shows the ticket taken by that implementer. If not, find out why and fix it, or name someone else.
   - **No implementer can take it** (a file lock, a dependency, nobody idle on the right model) ⇒ write why on the ticket in the same round. A ready ticket with no name and no reason is a defect of the session that marked it ready.
-  - **An implementer registers the moment it finishes:** after it opens its PR, pushes a rework, or hands a ticket back, it asks the queue once for its next ticket *named for it*. That one request records it as free; it is not looping.
+  - **An implementer registers the moment it finishes:** after it opens its PR, pushes a rework, or hands a ticket back, its presence is recorded as free without asking the queue for work, and it reports to its controller.
   - **A reviewer does not register by asking for a review:** a request for "the next review" with no ticket named hands over the oldest waiting review, which takes reviews the controller is routing to someone else. A finished reviewer reports done to its controller and waits, until the queue can record presence without handing out work.
   - **While it works, the register says on what.** Taking a ticket through the queue and sending the regular heartbeat keep the record current. Work done outside the queue gets written down where the stream's controller keeps its notes, until the queue can record it.
   - **The register also records where each implementer runs** (machine and terminal session), and **which session controls each stream**, with a link to the owner's recorded order, so nobody has to read terminals or comment threads to find out.
@@ -519,7 +549,8 @@ which asking again does not help; it only fills the log with requests that achie
   - **Concurrency is designed before the tickets.** Tickets that share a file run one at a time however many implementers there are. Before releasing a set, list each ticket's reserved files and count how many can run at once: that number, not the ticket count, is the stream's real capacity.
   - **A file that chains tickets is a design defect.** The first ticket splits that file along the design, as a pure code move, and the rest then run in parallel. "Blocked by #N" only orders the chain; it adds no implementers.
   - **One business core, functions fanned out.** A feature's business rules live in one core ticket. Every function that uses them is its own ticket with a disjoint file scope, written in parallel against the core's stub signatures, so no function waits for another's code.
-    - **Two test levels.** The function level runs only that function's own tests. The logic level runs the full suite on the combined branch.
+    - **Contract first.** The controller designs the types, signatures and tests; a worker of the design role writes them as a skeleton with empty bodies; the controller checks it against the design. Then the functions are filled in.
+    - **Two test levels.** The function level runs only that function's own tests. The logic level runs the full suite on the combined branch, so the whole affected set has run before the feature goes to main.
     - **Run the logic level early:** on a stacked branch with the core's first draft plus the function stubs, right away, on a machine with room for a full build. Do not wait until every function has passed. Cut the setup tickets it finds alongside the function tickets.
     - **Why:** in one measured case, nine function PRs were written and passed within 2.5 hours, but the first combined run came 8 hours later and found 364 failing tests (old test setups the new rule forbids), which cost another 8 hours before the batch merged.
   - **Measure every round:** busy ÷ usable implementers, and why the rest are idle. The causes are no ready ticket, a file lock, a dependency, or an owner decision. Owner decisions that leave implementers idle (parked work, migrations awaiting approval, open questions) go to the owner as one batch, with the idle count attached.
@@ -559,6 +590,7 @@ Every step a session takes (each tool call, each wake-up) re-reads the whole con
 - **Wake only on change.** A watcher waits; the controller does not poll to "see if anything happened". A wake-up that finds nothing new ends in one line.
 - **Hand bulk reading and drafting to a cheaper helper model, and name that model explicitly when spawning it.** Read-only surveys (code, logs, implementer screens, PR lists) and drafts the controller checks before posting (tickets, docs) go to the cheaper model. Review, writing code, and any ruling the session acts on unchecked stay on the strongest model. Unsure ⇒ the strongest.
   - **Why:** capping the context cut the cost of each call by ~40%, yet the day's total fell only 8%. Helpers had been spawned on the strongest model because another rule said so; their cost tripled, to a third of the day's total. A survey answer or a draft is checked by the controller before anything acts on it, so a cheaper reader there loses no safety; a verdict or a code change is not re-checked.
+  - Sessions and reviews run on the newest version of the strongest model. Reviews run at medium effort, never in swarms.
   - When one rule said "cheap helper" and another said "every helper uses the strongest model", sessions followed the second. Keep every rule that picks a helper's model consistent with this one.
 
 ---
@@ -629,7 +661,9 @@ If no answer:  <which path I take meanwhile, or where the work stops and who is 
 ## 8. Review
 
 **A PR whose change affects logic other parts use is reviewed by the reviewer.** The ticket-writing controller does not review, and the author does not review their own work.
-A change with no effect on logic other parts use (docs, comments, data rows, tests, a fix confined to one flow) needs no review: the author runs the affected tests, writes in the PR what other parts it touches (none) and how that was checked, and merges once CI and the base check pass. Unsure ⇒ review. Why: an independent review of a one-flow fix plus docs cost ~100k tokens and found nothing the fix's own tests had missed.
+A change with no effect on logic other parts use (docs, comments, data rows, tests, a fix confined to one flow) needs no review: the author runs the affected tests, writes in the PR what other parts it touches (none) and how that was checked, and it is merged once CI and the base check pass. The implementer never merges, so the reviewer role merges it for them. Unsure ⇒ review. Why: an independent review of a one-flow fix plus docs cost ~100k tokens and found nothing the fix's own tests had missed.
+
+**Who counts as independent:** a session that did not write the change, or a fresh helper agent that did not write it and does not carry the author's reasoning. Never a copy of the author's conversation. The owner may name areas (a ledger, a safety system) that always need a separate session.
 
 "The implementer closed the ticket" and "CI is green" **are not evidence of quality.**
 
@@ -644,10 +678,10 @@ A change with no effect on logic other parts use (docs, comments, data rows, tes
 | touches the database ⇒ the data-migration section is complete, all four items | existing rows break at release with nobody having thought about them |
 | does it touch files outside the **file scope**? | silently regresses another stream's work |
 | actually wired up, or just the pieces written? | test at the seam, not only at the pieces |
-| is the PR's base up to date with main? | green on an old base, merged, then main goes red |
-| does the PR's test evidence cover the changed packages **and every package that depends on them**, with database tests run against a database? | a shared-code change turns its users' tests red on main and nobody sees it ⇒ does not pass |
+| is the PR up to date with its own base (main, or the feature branch)? | green on an old base, merged, then the base goes red |
+| does the PR's test evidence cover the changed packages **and every package that depends on them**, with database tests run against a database? A one-function ticket into a feature branch shows only its own tests | a shared-code change turns its users' tests red on main and nobody sees it ⇒ does not pass |
 | was it fixed at the **root cause**? | a symptom-site fix with no root-cause ticket does not pass |
-| 🔴 **one way:** count it yourself on the PR head — routes answering the job, places building its answer, places writing its state change, places calling its outbound endpoint | above 1 after the PR, a helper shared between two routes instead of deleting one, no `One way` part in the ticket, or no test that goes red when a deleted way returns ⇒ does not pass |
+| 🔴 **one way:** count it yourself on the PR head — routes answering the job, places building its answer, places writing its state change, places calling its outbound endpoint | a second body, an old way kept after the new one has run live, an old entry point with no open ticket naming its deletion, two routes sharing a helper as the end state, no `One way` part in the ticket, or no test that goes red when a deleted way returns ⇒ does not pass |
 | **reuse:** does the PR call an existing object, flow or function from a new place, or copy or trim an existing flow (§ 🔍)? | no `Reuse:` table, a row that differs, or a flag/`if` added to make it fit ⇒ does not pass · check start state, end state and side effects against the code yourself |
 
 🔴 A PR claiming it *"swept every place"* usually fixes the places programmers read and forgets the places the people on the ground read
@@ -681,10 +715,10 @@ Must fix before merge: <list, or "none">
 ## 9. Merge conditions
 
 **All three met = merge, no approval needed:**
-1. A `PASS` verdict from **someone who did not write the PR** has been posted and is bound to the current commit id
+1. A `PASS` verdict from **an independent reviewer** (§ 8) has been posted and is bound to the current commit id
 2. Required gates are green at the current commit id — **non-required (advisory) gates** that are still queued or red **do not block the merge**,
    but you must first prove that the queued/red ones are not in the main branch's required list
-3. The PR's base is up to date with main
+3. The PR is up to date with its own base: main, or the feature branch for a feature ticket (never merge main into a feature branch to satisfy this)
    - **Exception: main moved only by docs.** Docs here means `*.md`, `docs/**` and design docs, files that no build or gate reads.
      - If those are the only files changed on main since the PR's merge-base, merge at the passed commit **without** updating the branch. Re-running CI on the new base gives the same result and only costs a runner.
      - Prove it in a PR comment before merging: `git diff --name-only $(git merge-base origin/main <head>) origin/main`.
@@ -833,7 +867,7 @@ Before reporting done, go through six items:
 6. **Tickets that must move** — close/open/split
 
 **Every report ends with a "proposed follow-up work" section** — if there is none you must write *"none — checked: …"*.
-Never omit it. This rule tells you to *propose*; it is not a licence to do more than you were asked.
+Never omit it. Propose only what a real occurrence or the owner's request supports: a gap found by reading, never seen to happen, is not a proposal. This rule tells you to *propose*; it is not a licence to do more than you were asked.
 
 🔴 **Exception — someone working under a controller does not propose follow-up work.** An implementer, a reviewer, or anyone
 writing tickets on the controller's order ends the report with **what was done and what was found**, and no proposals section.
@@ -905,7 +939,7 @@ A rule on its own gets forgotten ⇒ there must also be a **periodic sweeper** a
 and the merge happens later in another session, often on another machine ⇒ unless the merge step owns the cleanup, nobody does, and worktrees pile up by the hundred.
 Never remove one a process is inside, or one with uncommitted changes or commits that are not on the remote.
 Nor one that holds a **gitignored secret**: `git status` never reports ignored files, so a worktree whose only copy of a secret
-(a device config, a key file, an `.env`) is gitignored looks clean and is deleted whole — this has happened, and the only copy of a flashed device's config was lost.
+(a device config, a key file, an environment file) is gitignored looks clean and is deleted whole — this has happened, and the only copy of a flashed device's config was lost.
 The cleanup command must list ignored files outside build caches and keep the worktree when one looks like a secret,
 with an explicit per-file override for a throwaway secret or after checking that a byte-identical copy exists outside.
 🔴 **A secret's only copy never lives inside a worktree** — keep it in a per-user config folder outside every checkout (owner-only permissions) and copy it in.
